@@ -26,6 +26,7 @@ pub use convert::{
 /// Android entry point loaded by the NativeActivity.
 #[cfg(target_os = "android")]
 #[no_mangle]
+#[allow(improper_ctypes_definitions)]
 pub extern "C" fn android_main(app: android_activity::AndroidApp) {
     platform::android_init(app.clone());
     let options = eframe::NativeOptions {

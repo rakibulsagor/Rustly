@@ -3,3 +3,4 @@
 *.jks
 key.properties
 local.properties
+android/keystore/
