@@ -133,7 +133,8 @@ impl AppState {
 
     /// Save the current course list as a semester, returning the stored record.
     pub fn save_semester(&mut self) -> Result<SavedSemester, String> {
-        let value = gpa(&self.gpa_current).ok_or_else(|| "Add at least one course first".to_string())?;
+        let value =
+            gpa(&self.gpa_current).ok_or_else(|| "Add at least one course first".to_string())?;
         let credits: f64 = self.gpa_current.iter().map(|c| c.credits).sum();
         let mut name = self.gpa_semester_name.trim().to_string();
         if name.is_empty() {
@@ -210,7 +211,12 @@ mod tests {
 
     fn temp_path(tag: &str) -> PathBuf {
         let mut p = std::env::temp_dir();
-        p.push(format!("rustly-test-{}-{}-{}.json", tag, std::process::id(), unique()));
+        p.push(format!(
+            "rustly-test-{}-{}-{}.json",
+            tag,
+            std::process::id(),
+            unique()
+        ));
         p
     }
 
@@ -252,7 +258,9 @@ mod tests {
         s.save(&p).unwrap();
         let loaded = AppState::load(&p);
         assert_eq!(s, loaded);
-        assert!(!p.with_extension(format!("json.{}.tmp", std::process::id())).exists());
+        assert!(!p
+            .with_extension(format!("json.{}.tmp", std::process::id()))
+            .exists());
         let _ = fs::remove_file(&p);
     }
 
@@ -297,7 +305,12 @@ mod tests {
     fn history_is_capped() {
         let mut s = AppState::default();
         for i in 0..(HISTORY_LIMIT + 25) {
-            s.add_history(&format!("{i}+1"), &format!("= {}", i + 1), (i + 1) as f64, i as u64);
+            s.add_history(
+                &format!("{i}+1"),
+                &format!("= {}", i + 1),
+                (i + 1) as f64,
+                i as u64,
+            );
         }
         assert_eq!(s.history.len(), HISTORY_LIMIT);
         assert_eq!(s.history[0].expression, "25+1");
@@ -309,7 +322,10 @@ mod tests {
     fn gpa_semester_save_and_cgpa() {
         let mut s = AppState::default();
         assert!(s.save_semester().is_err());
-        s.gpa_current = vec![Course::new("Math", 3.0, "A+"), Course::new("Physics", 3.0, "A")];
+        s.gpa_current = vec![
+            Course::new("Math", 3.0, "A+"),
+            Course::new("Physics", 3.0, "A"),
+        ];
         let saved = s.save_semester().unwrap();
         assert_eq!(saved.credits, 6.0);
         assert_close(saved.gpa, 3.875);

@@ -203,7 +203,9 @@ pub fn apply_key(app: &mut RustlyApp, key: &str) {
                 let last = st.input.chars().last();
                 if last.is_none() || matches!(last, Some(c) if is_operator(c) || c == '(') {
                     st.input.push_str("0.");
-                } else if ends_with_value(last) && !last.map(|c| c.is_ascii_digit()).unwrap_or(false) {
+                } else if ends_with_value(last)
+                    && !last.map(|c| c.is_ascii_digit()).unwrap_or(false)
+                {
                     st.input.push_str("×0.");
                 } else {
                     st.input.push('.');
@@ -276,7 +278,13 @@ fn text_key(text: &str) -> Option<&'static str> {
     }
 }
 
-fn scientific_pill(ui: &mut Ui, pal: &Palette, active: bool, label: &str, icon: &str) -> egui::Response {
+fn scientific_pill(
+    ui: &mut Ui,
+    pal: &Palette,
+    active: bool,
+    label: &str,
+    icon: &str,
+) -> egui::Response {
     let font = theme::font_body(13.0);
     let w = text_w(ui, label, &font) + 58.0;
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, 38.0), Sense::click());
@@ -320,7 +328,9 @@ pub fn calculator_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                     }
                 }
             }
-            egui::Event::Key { key, pressed: true, .. } => {
+            egui::Event::Key {
+                key, pressed: true, ..
+            } => {
                 if let Some(k) = keyboard_key(key) {
                     pending = Some(k.to_string());
                 }
@@ -345,7 +355,11 @@ pub fn calculator_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
     let gap = 8.0;
     let sci_gap = 6.0;
     let control_h = 38.0;
-    let sci_rows_h = if sci { 3.0 * 40.0 + 2.0 * sci_gap + 8.0 } else { 0.0 };
+    let sci_rows_h = if sci {
+        3.0 * 40.0 + 2.0 * sci_gap + 8.0
+    } else {
+        0.0
+    };
     let fixed = control_h + 8.0 + 8.0 + sci_rows_h + 4.0 * gap;
     let row_h = ((avail_h - fixed - 92.0) / 5.0).clamp(44.0, 58.0);
     let expr_h = (avail_h - fixed - 5.0 * row_h - 8.0).max(72.0);
@@ -380,14 +394,38 @@ pub fn calculator_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
 
         let row1: [(&str, &str); 5] = if second {
             if deg {
-                [("sin⁻¹", "asind("), ("cos⁻¹", "acosd("), ("tan⁻¹", "atand("), ("eˣ", "exp("), ("10ˣ", "10^(")]
+                [
+                    ("sin⁻¹", "asind("),
+                    ("cos⁻¹", "acosd("),
+                    ("tan⁻¹", "atand("),
+                    ("eˣ", "exp("),
+                    ("10ˣ", "10^("),
+                ]
             } else {
-                [("sin⁻¹", "asin("), ("cos⁻¹", "acos("), ("tan⁻¹", "atan("), ("eˣ", "exp("), ("10ˣ", "10^(")]
+                [
+                    ("sin⁻¹", "asin("),
+                    ("cos⁻¹", "acos("),
+                    ("tan⁻¹", "atan("),
+                    ("eˣ", "exp("),
+                    ("10ˣ", "10^("),
+                ]
             }
         } else if deg {
-            [("sin", "sind("), ("cos", "cosd("), ("tan", "tand("), ("ln", "ln("), ("log", "log(")]
+            [
+                ("sin", "sind("),
+                ("cos", "cosd("),
+                ("tan", "tand("),
+                ("ln", "ln("),
+                ("log", "log("),
+            ]
         } else {
-            [("sin", "sin("), ("cos", "cos("), ("tan", "tan("), ("ln", "ln("), ("log", "log(")]
+            [
+                ("sin", "sin("),
+                ("cos", "cos("),
+                ("tan", "tan("),
+                ("ln", "ln("),
+                ("log", "log("),
+            ]
         };
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = sci_gap;
@@ -400,9 +438,21 @@ pub fn calculator_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                 }
             });
             let row2: [(&str, &str); 5] = if second {
-                [("∛", "cbrt("), ("xʸ", "^"), ("1/x", "1/x"), ("π", "π"), ("e", "e")]
+                [
+                    ("∛", "cbrt("),
+                    ("xʸ", "^"),
+                    ("1/x", "1/x"),
+                    ("π", "π"),
+                    ("e", "e"),
+                ]
             } else {
-                [("√", "sqrt("), ("xʸ", "^"), ("1/x", "1/x"), ("π", "π"), ("e", "e")]
+                [
+                    ("√", "sqrt("),
+                    ("xʸ", "^"),
+                    ("1/x", "1/x"),
+                    ("π", "π"),
+                    ("e", "e"),
+                ]
             };
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = sci_gap_x;
@@ -416,7 +466,11 @@ pub fn calculator_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                 ui.spacing_mut().item_spacing.x = sci_gap_x;
                 // DEG/RAD toggle
                 let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, h), Sense::click());
-                let bg = if resp.is_pointer_button_down_on() { pal.key_pressed } else { pal.card };
+                let bg = if resp.is_pointer_button_down_on() {
+                    pal.key_pressed
+                } else {
+                    pal.card
+                };
                 ui.painter().rect_filled(rect, 13.0, bg);
                 ui.painter().text(
                     rect.center(),
@@ -496,7 +550,17 @@ pub fn calculator_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
     }
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = gap;
-        if super::key(ui, pal, "0", digit_w * 2.0 + gap, row_h, KeyStyle::Num, num_font).clicked() {
+        if super::key(
+            ui,
+            pal,
+            "0",
+            digit_w * 2.0 + gap,
+            row_h,
+            KeyStyle::Num,
+            num_font,
+        )
+        .clicked()
+        {
             pending = Some("0".to_string());
         }
         if super::key(ui, pal, ".", digit_w, row_h, KeyStyle::Num, num_font).clicked() {
@@ -568,7 +632,11 @@ fn paint_expression(app: &RustlyApp, ui: &Ui, pal: &Palette, rect: egui::Rect, l
     if top_text.is_empty() {
         top_text = "0".to_string();
     }
-    let top_color = if st.input.is_empty() { pal.muted } else { pal.text };
+    let top_color = if st.input.is_empty() {
+        pal.muted
+    } else {
+        pal.text
+    };
     let top_font = fit_size(ui, &top_text, theme::font_body(22.0), 22.0, max_w);
     let top_rect = painter.text(
         egui::pos2(right, bottom),
@@ -708,7 +776,8 @@ pub fn history_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                         });
                         ui.interact(
                             ui.max_rect(),
-                            ui.scope_id().with(("history_row", entry.timestamp, &entry.expression)),
+                            ui.scope_id()
+                                .with(("history_row", entry.timestamp, &entry.expression)),
                             Sense::click(),
                         )
                         .clicked()

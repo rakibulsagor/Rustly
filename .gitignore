@@ -4,3 +4,4 @@
 key.properties
 local.properties
 android/keystore/
+dist/

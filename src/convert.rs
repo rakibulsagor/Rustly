@@ -72,7 +72,12 @@ pub fn format_number(value: f64, lakh: bool) -> String {
         return "Error".to_string();
     }
     if value.is_infinite() {
-        return if value.is_sign_positive() { "∞" } else { "-∞" }.to_string();
+        return if value.is_sign_positive() {
+            "∞"
+        } else {
+            "-∞"
+        }
+        .to_string();
     }
     if value == 0.0 {
         return "0".to_string();
@@ -124,7 +129,10 @@ pub fn format_fixed(value: f64, decimals: usize, lakh: bool) -> String {
 }
 
 pub fn parse_number(s: &str) -> Option<f64> {
-    let cleaned: String = s.chars().filter(|c| !c.is_whitespace() && *c != ',').collect();
+    let cleaned: String = s
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != ',')
+        .collect();
     if cleaned.is_empty() {
         return None;
     }
@@ -142,7 +150,8 @@ pub fn push_digit(buf: &mut String, key: char) {
     if key.is_ascii_digit() {
         let max_digits = 12;
         let digits = buf.chars().filter(|c| c.is_ascii_digit()).count();
-        if digits >= max_digits && !(buf.starts_with('-') && digits == max_digits && buf.len() <= 1) {
+        if digits >= max_digits && !(buf.starts_with('-') && digits == max_digits && buf.len() <= 1)
+        {
             let last_is_decimal = buf.contains('.');
             if !last_is_decimal || buf.split('.').nth(1).map(|f| f.len() >= 6).unwrap_or(false) {
                 return;
@@ -268,7 +277,9 @@ fn tokenize(input: &str) -> Result<Vec<Tok>, EvalError> {
                     break;
                 }
             }
-            let value: f64 = text.parse().map_err(|_| EvalError::UnexpectedToken(text.clone()))?;
+            let value: f64 = text
+                .parse()
+                .map_err(|_| EvalError::UnexpectedToken(text.clone()))?;
             if !value.is_finite() {
                 return Err(EvalError::Overflow);
             }
@@ -736,88 +747,332 @@ pub fn convert_units(value: f64, from: &Unit, to: &Unit) -> f64 {
 }
 
 pub const LENGTH_UNITS: &[Unit] = &[
-    Unit { name: "Meter", symbol: "m", factor: 1.0 },
-    Unit { name: "Kilometer", symbol: "km", factor: 1000.0 },
-    Unit { name: "Centimeter", symbol: "cm", factor: 0.01 },
-    Unit { name: "Millimeter", symbol: "mm", factor: 0.001 },
-    Unit { name: "Inch", symbol: "in", factor: 0.0254 },
-    Unit { name: "Foot", symbol: "ft", factor: 0.3048 },
-    Unit { name: "Yard", symbol: "yd", factor: 0.9144 },
-    Unit { name: "Mile", symbol: "mi", factor: 1609.344 },
-    Unit { name: "Nautical mile", symbol: "nmi", factor: 1852.0 },
+    Unit {
+        name: "Meter",
+        symbol: "m",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Kilometer",
+        symbol: "km",
+        factor: 1000.0,
+    },
+    Unit {
+        name: "Centimeter",
+        symbol: "cm",
+        factor: 0.01,
+    },
+    Unit {
+        name: "Millimeter",
+        symbol: "mm",
+        factor: 0.001,
+    },
+    Unit {
+        name: "Inch",
+        symbol: "in",
+        factor: 0.0254,
+    },
+    Unit {
+        name: "Foot",
+        symbol: "ft",
+        factor: 0.3048,
+    },
+    Unit {
+        name: "Yard",
+        symbol: "yd",
+        factor: 0.9144,
+    },
+    Unit {
+        name: "Mile",
+        symbol: "mi",
+        factor: 1609.344,
+    },
+    Unit {
+        name: "Nautical mile",
+        symbol: "nmi",
+        factor: 1852.0,
+    },
 ];
 
 pub const MASS_UNITS: &[Unit] = &[
-    Unit { name: "Kilogram", symbol: "kg", factor: 1.0 },
-    Unit { name: "Gram", symbol: "g", factor: 0.001 },
-    Unit { name: "Milligram", symbol: "mg", factor: 1e-6 },
-    Unit { name: "Tonne", symbol: "t", factor: 1000.0 },
-    Unit { name: "Pound", symbol: "lb", factor: 0.45359237 },
-    Unit { name: "Ounce", symbol: "oz", factor: 0.028349523125 },
-    Unit { name: "Stone", symbol: "st", factor: 6.35029318 },
+    Unit {
+        name: "Kilogram",
+        symbol: "kg",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Gram",
+        symbol: "g",
+        factor: 0.001,
+    },
+    Unit {
+        name: "Milligram",
+        symbol: "mg",
+        factor: 1e-6,
+    },
+    Unit {
+        name: "Tonne",
+        symbol: "t",
+        factor: 1000.0,
+    },
+    Unit {
+        name: "Pound",
+        symbol: "lb",
+        factor: 0.45359237,
+    },
+    Unit {
+        name: "Ounce",
+        symbol: "oz",
+        factor: 0.028349523125,
+    },
+    Unit {
+        name: "Stone",
+        symbol: "st",
+        factor: 6.35029318,
+    },
 ];
 
 pub const AREA_UNITS: &[Unit] = &[
-    Unit { name: "Square meter", symbol: "m²", factor: 1.0 },
-    Unit { name: "Square kilometer", symbol: "km²", factor: 1_000_000.0 },
-    Unit { name: "Square foot", symbol: "ft²", factor: 0.09290304 },
-    Unit { name: "Square yard", symbol: "yd²", factor: 0.83612736 },
-    Unit { name: "Acre", symbol: "ac", factor: 4046.8564224 },
-    Unit { name: "Hectare", symbol: "ha", factor: 10_000.0 },
-    Unit { name: "Square mile", symbol: "mi²", factor: 2_589_988.110336 },
-    Unit { name: "Katha (BD)", symbol: "katha", factor: 66.8901888 },
-    Unit { name: "Decimal (BD)", symbol: "decimal", factor: 40.468564224 },
+    Unit {
+        name: "Square meter",
+        symbol: "m²",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Square kilometer",
+        symbol: "km²",
+        factor: 1_000_000.0,
+    },
+    Unit {
+        name: "Square foot",
+        symbol: "ft²",
+        factor: 0.09290304,
+    },
+    Unit {
+        name: "Square yard",
+        symbol: "yd²",
+        factor: 0.83612736,
+    },
+    Unit {
+        name: "Acre",
+        symbol: "ac",
+        factor: 4046.8564224,
+    },
+    Unit {
+        name: "Hectare",
+        symbol: "ha",
+        factor: 10_000.0,
+    },
+    Unit {
+        name: "Square mile",
+        symbol: "mi²",
+        factor: 2_589_988.110336,
+    },
+    Unit {
+        name: "Katha (BD)",
+        symbol: "katha",
+        factor: 66.8901888,
+    },
+    Unit {
+        name: "Decimal (BD)",
+        symbol: "decimal",
+        factor: 40.468564224,
+    },
 ];
 
 pub const TIME_UNITS: &[Unit] = &[
-    Unit { name: "Second", symbol: "s", factor: 1.0 },
-    Unit { name: "Millisecond", symbol: "ms", factor: 0.001 },
-    Unit { name: "Minute", symbol: "min", factor: 60.0 },
-    Unit { name: "Hour", symbol: "h", factor: 3600.0 },
-    Unit { name: "Day", symbol: "d", factor: 86_400.0 },
-    Unit { name: "Week", symbol: "wk", factor: 604_800.0 },
-    Unit { name: "Month (30 d)", symbol: "mo", factor: 2_592_000.0 },
-    Unit { name: "Year (365 d)", symbol: "yr", factor: 31_536_000.0 },
+    Unit {
+        name: "Second",
+        symbol: "s",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Millisecond",
+        symbol: "ms",
+        factor: 0.001,
+    },
+    Unit {
+        name: "Minute",
+        symbol: "min",
+        factor: 60.0,
+    },
+    Unit {
+        name: "Hour",
+        symbol: "h",
+        factor: 3600.0,
+    },
+    Unit {
+        name: "Day",
+        symbol: "d",
+        factor: 86_400.0,
+    },
+    Unit {
+        name: "Week",
+        symbol: "wk",
+        factor: 604_800.0,
+    },
+    Unit {
+        name: "Month (30 d)",
+        symbol: "mo",
+        factor: 2_592_000.0,
+    },
+    Unit {
+        name: "Year (365 d)",
+        symbol: "yr",
+        factor: 31_536_000.0,
+    },
 ];
 
 pub const DATA_UNITS: &[Unit] = &[
-    Unit { name: "Byte", symbol: "B", factor: 1.0 },
-    Unit { name: "Bit", symbol: "b", factor: 0.125 },
-    Unit { name: "Kilobyte", symbol: "KB", factor: 1_000.0 },
-    Unit { name: "Megabyte", symbol: "MB", factor: 1_000_000.0 },
-    Unit { name: "Gigabyte", symbol: "GB", factor: 1_000_000_000.0 },
-    Unit { name: "Terabyte", symbol: "TB", factor: 1_000_000_000_000.0 },
-    Unit { name: "Kibibyte", symbol: "KiB", factor: 1024.0 },
-    Unit { name: "Mebibyte", symbol: "MiB", factor: 1_048_576.0 },
-    Unit { name: "Gibibyte", symbol: "GiB", factor: 1_073_741_824.0 },
-    Unit { name: "Tebibyte", symbol: "TiB", factor: 1_099_511_627_776.0 },
+    Unit {
+        name: "Byte",
+        symbol: "B",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Bit",
+        symbol: "b",
+        factor: 0.125,
+    },
+    Unit {
+        name: "Kilobyte",
+        symbol: "KB",
+        factor: 1_000.0,
+    },
+    Unit {
+        name: "Megabyte",
+        symbol: "MB",
+        factor: 1_000_000.0,
+    },
+    Unit {
+        name: "Gigabyte",
+        symbol: "GB",
+        factor: 1_000_000_000.0,
+    },
+    Unit {
+        name: "Terabyte",
+        symbol: "TB",
+        factor: 1_000_000_000_000.0,
+    },
+    Unit {
+        name: "Kibibyte",
+        symbol: "KiB",
+        factor: 1024.0,
+    },
+    Unit {
+        name: "Mebibyte",
+        symbol: "MiB",
+        factor: 1_048_576.0,
+    },
+    Unit {
+        name: "Gibibyte",
+        symbol: "GiB",
+        factor: 1_073_741_824.0,
+    },
+    Unit {
+        name: "Tebibyte",
+        symbol: "TiB",
+        factor: 1_099_511_627_776.0,
+    },
 ];
 
 pub const VOLUME_UNITS: &[Unit] = &[
-    Unit { name: "Liter", symbol: "L", factor: 1.0 },
-    Unit { name: "Milliliter", symbol: "mL", factor: 0.001 },
-    Unit { name: "Cubic meter", symbol: "m³", factor: 1000.0 },
-    Unit { name: "Teaspoon (US)", symbol: "tsp", factor: 0.00492892159375 },
-    Unit { name: "Tablespoon (US)", symbol: "tbsp", factor: 0.01478676478125 },
-    Unit { name: "Fluid ounce (US)", symbol: "fl oz", factor: 0.0295735295625 },
-    Unit { name: "Cup (US)", symbol: "cup", factor: 0.2365882365 },
-    Unit { name: "Pint (US)", symbol: "pt", factor: 0.473176473 },
-    Unit { name: "Quart (US)", symbol: "qt", factor: 0.946352946 },
-    Unit { name: "Gallon (US)", symbol: "gal", factor: 3.785411784 },
+    Unit {
+        name: "Liter",
+        symbol: "L",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Milliliter",
+        symbol: "mL",
+        factor: 0.001,
+    },
+    Unit {
+        name: "Cubic meter",
+        symbol: "m³",
+        factor: 1000.0,
+    },
+    Unit {
+        name: "Teaspoon (US)",
+        symbol: "tsp",
+        factor: 0.00492892159375,
+    },
+    Unit {
+        name: "Tablespoon (US)",
+        symbol: "tbsp",
+        factor: 0.01478676478125,
+    },
+    Unit {
+        name: "Fluid ounce (US)",
+        symbol: "fl oz",
+        factor: 0.0295735295625,
+    },
+    Unit {
+        name: "Cup (US)",
+        symbol: "cup",
+        factor: 0.2365882365,
+    },
+    Unit {
+        name: "Pint (US)",
+        symbol: "pt",
+        factor: 0.473176473,
+    },
+    Unit {
+        name: "Quart (US)",
+        symbol: "qt",
+        factor: 0.946352946,
+    },
+    Unit {
+        name: "Gallon (US)",
+        symbol: "gal",
+        factor: 3.785411784,
+    },
 ];
 
 pub const SPEED_UNITS: &[Unit] = &[
-    Unit { name: "Meter/second", symbol: "m/s", factor: 1.0 },
-    Unit { name: "Kilometer/hour", symbol: "km/h", factor: 0.2777777777777778 },
-    Unit { name: "Mile/hour", symbol: "mph", factor: 0.44704 },
-    Unit { name: "Knot", symbol: "kn", factor: 0.5144444444444445 },
-    Unit { name: "Foot/second", symbol: "ft/s", factor: 0.3048 },
+    Unit {
+        name: "Meter/second",
+        symbol: "m/s",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Kilometer/hour",
+        symbol: "km/h",
+        factor: 0.2777777777777778,
+    },
+    Unit {
+        name: "Mile/hour",
+        symbol: "mph",
+        factor: 0.44704,
+    },
+    Unit {
+        name: "Knot",
+        symbol: "kn",
+        factor: 0.5144444444444445,
+    },
+    Unit {
+        name: "Foot/second",
+        symbol: "ft/s",
+        factor: 0.3048,
+    },
 ];
 
 pub const TEMPERATURE_UNITS: &[Unit] = &[
-    Unit { name: "Celsius", symbol: "°C", factor: 1.0 },
-    Unit { name: "Fahrenheit", symbol: "°F", factor: 1.0 },
-    Unit { name: "Kelvin", symbol: "K", factor: 1.0 },
+    Unit {
+        name: "Celsius",
+        symbol: "°C",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Fahrenheit",
+        symbol: "°F",
+        factor: 1.0,
+    },
+    Unit {
+        name: "Kelvin",
+        symbol: "K",
+        factor: 1.0,
+    },
 ];
 
 /// Convert between Celsius (0), Fahrenheit (1) and Kelvin (2).
@@ -951,9 +1206,21 @@ pub const LAND_UNITS: &[&str] = &["Decimal", "Katha", "Bigha", "Sq. Foot"];
 
 /// Size of one unit in square feet.
 pub fn land_unit_sqft(unit: usize, cfg: LandConfig) -> f64 {
-    let katha = if cfg.katha_sqft > 0.0 { cfg.katha_sqft } else { 720.0 };
-    let bigha_katha = if cfg.bigha_katha > 0.0 { cfg.bigha_katha } else { 20.0 };
-    let decimal = if cfg.decimal_sqft > 0.0 { cfg.decimal_sqft } else { 435.6 };
+    let katha = if cfg.katha_sqft > 0.0 {
+        cfg.katha_sqft
+    } else {
+        720.0
+    };
+    let bigha_katha = if cfg.bigha_katha > 0.0 {
+        cfg.bigha_katha
+    } else {
+        20.0
+    };
+    let decimal = if cfg.decimal_sqft > 0.0 {
+        cfg.decimal_sqft
+    } else {
+        435.6
+    };
     match unit {
         0 => decimal,
         1 => katha,
@@ -1148,7 +1415,14 @@ pub struct ZakatResult {
     pub due: f64,
 }
 
-pub fn zakat(cash: f64, gold: f64, silver: f64, business: f64, debts: f64, nisab: f64) -> ZakatResult {
+pub fn zakat(
+    cash: f64,
+    gold: f64,
+    silver: f64,
+    business: f64,
+    debts: f64,
+    nisab: f64,
+) -> ZakatResult {
     let net = zakat_net(cash, gold, silver, business, debts);
     let nisab = nisab.max(0.0);
     let eligible = nisab > 0.0 && net >= nisab;
@@ -1161,8 +1435,25 @@ pub fn zakat(cash: f64, gold: f64, silver: f64, business: f64, debts: f64, nisab
 }
 
 const ONES: [&str; 20] = [
-    "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
-    "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen",
+    "Zero",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
     "Nineteen",
 ];
 const TENS: [&str; 10] = [
@@ -1260,7 +1551,11 @@ pub fn amount_in_words(amount: f64, lakh: bool) -> String {
     let cents = (abs * 100.0).round() as u64;
     let taka = cents / 100;
     let paisa = cents % 100;
-    let whole = if lakh { words_indian(taka) } else { words_international(taka) };
+    let whole = if lakh {
+        words_indian(taka)
+    } else {
+        words_international(taka)
+    };
     let mut out = String::new();
     if negative && cents > 0 {
         out.push_str("Minus ");
@@ -1288,7 +1583,10 @@ pub fn charset_size(password: &str) -> u32 {
     if password.chars().any(|c| c.is_ascii_digit()) {
         pool += 10;
     }
-    if password.chars().any(|c| c.is_ascii_punctuation() || c == ' ') {
+    if password
+        .chars()
+        .any(|c| c.is_ascii_punctuation() || c == ' ')
+    {
         pool += 33;
     }
     if password.chars().any(|c| !c.is_ascii()) {
@@ -1437,7 +1735,11 @@ pub fn format_radix(value: i64, base: u32) -> String {
     let b = u64::from(base);
     while n > 0 {
         let d = (n % b) as u32;
-        digits.push(char::from_digit(d, base).unwrap_or('?').to_ascii_uppercase());
+        digits.push(
+            char::from_digit(d, base)
+                .unwrap_or('?')
+                .to_ascii_uppercase(),
+        );
         n /= b;
     }
     if negative {
@@ -1495,7 +1797,9 @@ pub fn parse_radix(s: &str, base: u32) -> Option<i64> {
         if d >= base {
             return None;
         }
-        acc = acc.checked_mul(i64::from(base))?.checked_add(i64::from(d))?;
+        acc = acc
+            .checked_mul(i64::from(base))?
+            .checked_add(i64::from(d))?;
     }
     if negative {
         acc.checked_neg()
@@ -1759,7 +2063,10 @@ pub fn subnet_info(input: &str) -> Result<SubnetInfo, String> {
     }
     let (ip_str, prefix) = match trimmed.split_once('/') {
         Some((ip, p)) => {
-            let prefix: u8 = p.trim().parse().map_err(|_| "Invalid prefix length".to_string())?;
+            let prefix: u8 = p
+                .trim()
+                .parse()
+                .map_err(|_| "Invalid prefix length".to_string())?;
             if prefix > 32 {
                 return Err("Prefix must be between 0 and 32".to_string());
             }
@@ -1768,7 +2075,11 @@ pub fn subnet_info(input: &str) -> Result<SubnetInfo, String> {
         None => (trimmed, 32),
     };
     let ip = parse_ipv4(ip_str).ok_or_else(|| "Invalid IPv4 address".to_string())?;
-    let mask: u32 = if prefix == 0 { 0 } else { u32::MAX << (32 - prefix) };
+    let mask: u32 = if prefix == 0 {
+        0
+    } else {
+        u32::MAX << (32 - prefix)
+    };
     let network = ip & mask;
     let broadcast = network | !mask;
     let total = 1u64 << (32 - prefix);
@@ -1839,7 +2150,10 @@ mod tests {
         assert_eq!(evaluate("sqrt(-4)"), Err(EvalError::DomainError));
         assert_eq!(evaluate("ln(0)"), Err(EvalError::DomainError));
         assert_eq!(evaluate("(2+3"), Err(EvalError::MissingParen));
-        assert!(matches!(evaluate("2 & 3"), Err(EvalError::UnexpectedCharacter('&'))));
+        assert!(matches!(
+            evaluate("2 & 3"),
+            Err(EvalError::UnexpectedCharacter('&'))
+        ));
         assert!(evaluate("foo(2)").is_err());
     }
 
@@ -1865,16 +2179,31 @@ mod tests {
 
     #[test]
     fn converts_length_mass_area_time_data_volume_speed() {
-        assert_close(convert_units(1250.0, &LENGTH_UNITS[0], &LENGTH_UNITS[5]), 4101.0498687664);
-        assert_close(convert_units(1.0, &LENGTH_UNITS[5], &LENGTH_UNITS[0]), 0.3048);
-        assert_close(convert_units(1.0, &MASS_UNITS[0], &MASS_UNITS[4]), 2.2046226218);
+        assert_close(
+            convert_units(1250.0, &LENGTH_UNITS[0], &LENGTH_UNITS[5]),
+            4101.0498687664,
+        );
+        assert_close(
+            convert_units(1.0, &LENGTH_UNITS[5], &LENGTH_UNITS[0]),
+            0.3048,
+        );
+        assert_close(
+            convert_units(1.0, &MASS_UNITS[0], &MASS_UNITS[4]),
+            2.2046226218,
+        );
         assert_close(convert_units(1.0, &AREA_UNITS[4], &AREA_UNITS[2]), 43560.0);
         assert_close(convert_units(1.0, &TIME_UNITS[3], &TIME_UNITS[2]), 60.0);
         assert_close(convert_units(1.0, &DATA_UNITS[3], &DATA_UNITS[2]), 1000.0);
         assert_close(convert_units(1.0, &DATA_UNITS[7], &DATA_UNITS[6]), 1024.0);
-        assert_close(convert_units(1.0, &VOLUME_UNITS[9], &VOLUME_UNITS[0]), 3.785411784);
+        assert_close(
+            convert_units(1.0, &VOLUME_UNITS[9], &VOLUME_UNITS[0]),
+            3.785411784,
+        );
         assert_close(convert_units(36.0, &SPEED_UNITS[1], &SPEED_UNITS[0]), 10.0);
-        assert_close(convert_units(1.0, &SPEED_UNITS[3], &SPEED_UNITS[2]), 1.1507794480);
+        assert_close(
+            convert_units(1.0, &SPEED_UNITS[3], &SPEED_UNITS[2]),
+            1.1507794480,
+        );
     }
 
     #[test]
@@ -1921,9 +2250,15 @@ mod tests {
         assert_close(land_convert(1.0, 1, 3, cfg), 720.0);
         assert_close(land_convert(1.0, 0, 1, cfg), 0.605);
         assert_close(land_convert(1.0, 3, 2, cfg), 1.0 / 14400.0);
-        let custom = LandConfig { katha_sqft: 1000.0, ..cfg };
+        let custom = LandConfig {
+            katha_sqft: 1000.0,
+            ..cfg
+        };
         assert_close(land_convert(1.0, 1, 3, custom), 1000.0);
-        let custom2 = LandConfig { bigha_katha: 10.0, ..cfg };
+        let custom2 = LandConfig {
+            bigha_katha: 10.0,
+            ..cfg
+        };
         assert_close(land_convert(1.0, 2, 3, custom2), 7200.0);
     }
 
@@ -1969,8 +2304,18 @@ mod tests {
         assert_close(gpa(&courses).unwrap(), 3.5833333333);
         assert_eq!(gpa(&[]), None);
         let sems = vec![
-            SavedSemester { name: "Semester 1".into(), credits: 15.0, gpa: 3.75, courses: vec![] },
-            SavedSemester { name: "Semester 2".into(), credits: 18.0, gpa: 3.5, courses: vec![] },
+            SavedSemester {
+                name: "Semester 1".into(),
+                credits: 15.0,
+                gpa: 3.75,
+                courses: vec![],
+            },
+            SavedSemester {
+                name: "Semester 2".into(),
+                credits: 18.0,
+                gpa: 3.5,
+                courses: vec![],
+            },
         ];
         assert_close(cgpa(&sems).unwrap(), (15.0 * 3.75 + 18.0 * 3.5) / 33.0);
         assert_eq!(cgpa(&[]), None);
@@ -1989,7 +2334,9 @@ mod tests {
 
     #[test]
     fn zakat_eligibility_and_due() {
-        let res = zakat(240_000.0, 180_000.0, 45_000.0, 320_000.0, 60_000.0, 85_000.0);
+        let res = zakat(
+            240_000.0, 180_000.0, 45_000.0, 320_000.0, 60_000.0, 85_000.0,
+        );
         assert_close(res.net_assets, 725_000.0);
         assert!(res.eligible);
         assert_close(res.due, 18_125.0);
@@ -2017,7 +2364,10 @@ mod tests {
         assert_eq!(amount_in_words(1_000_000.0, true), "Ten Lakh Taka Only");
         assert_eq!(amount_in_words(1_000_000.0, false), "One Million Taka Only");
         assert_eq!(amount_in_words(0.0, true), "Zero Taka Only");
-        assert_eq!(amount_in_words(-5.5, true), "Minus Five Taka and Fifty Paisa");
+        assert_eq!(
+            amount_in_words(-5.5, true),
+            "Minus Five Taka and Fifty Paisa"
+        );
         assert_eq!(amount_in_words(f64::NAN, true), "Invalid amount");
     }
 
@@ -2035,13 +2385,19 @@ mod tests {
         assert_eq!(crack_time_label(40.0, 0.0), "—");
         assert_eq!(crack_time_label(2.0, 10.0), "< 1 second");
         assert!(crack_time_label(91.7, 1e10).ends_with(" yrs"));
-        assert!(crack_time_label(40.0, 1.0).contains("sec") || crack_time_label(40.0, 1.0).contains("yrs"));
+        assert!(
+            crack_time_label(40.0, 1.0).contains("sec")
+                || crack_time_label(40.0, 1.0).contains("yrs")
+        );
     }
 
     #[test]
     fn hash_and_base64_vectors() {
         assert_eq!(base64_encode("rustly-calc-v2"), "cnVzdGx5LWNhbGMtdjI=");
-        assert_eq!(base64_decode("cnVzdGx5LWNhbGMtdjI=").unwrap(), "rustly-calc-v2");
+        assert_eq!(
+            base64_decode("cnVzdGx5LWNhbGMtdjI=").unwrap(),
+            "rustly-calc-v2"
+        );
         assert!(base64_decode("!!!not-base64!!!").is_err());
         assert_eq!(
             sha256_hex("abc"),
@@ -2064,7 +2420,10 @@ mod tests {
         assert_eq!(eval_programmer("FF & 0F", 16).unwrap(), 15);
         assert_eq!(eval_programmer("1 << 4", 10).unwrap(), 16);
         assert_eq!(eval_programmer("10 / 3", 10).unwrap(), 3);
-        assert_eq!(eval_programmer("10 / 0", 10), Err(EvalError::DivisionByZero));
+        assert_eq!(
+            eval_programmer("10 / 0", 10),
+            Err(EvalError::DivisionByZero)
+        );
     }
 
     #[test]

@@ -8,10 +8,10 @@ use super::{
 use crate::convert::{
     base64_decode, base64_encode, bill_split, bmi, bmi_category, convert_currency,
     convert_temperature, convert_units, currencies_with_overrides, digit_value, discount, emi,
-    eval_programmer, format_fixed, format_number, format_radix, format_radix_grouped, gpa, grade_point,
-    land_convert, land_unit_sqft, md5_hex, parse_lenient, parse_number, sha256_hex, subnet_info,
-    unit_label, LandConfig, Unit, AREA_UNITS, DATA_UNITS, LAND_UNITS, LENGTH_UNITS, MASS_UNITS,
-    SPEED_UNITS, TEMPERATURE_UNITS, TIME_UNITS, UGC_GRADES, VOLUME_UNITS,
+    eval_programmer, format_fixed, format_number, format_radix, format_radix_grouped, gpa,
+    grade_point, land_convert, land_unit_sqft, md5_hex, parse_lenient, parse_number, sha256_hex,
+    subnet_info, unit_label, LandConfig, Unit, AREA_UNITS, DATA_UNITS, LAND_UNITS, LENGTH_UNITS,
+    MASS_UNITS, SPEED_UNITS, TEMPERATURE_UNITS, TIME_UNITS, UGC_GRADES, VOLUME_UNITS,
 };
 use crate::theme::{self, icons, Palette};
 use eframe::egui::{
@@ -76,9 +76,13 @@ pub fn kv_row(ui: &mut Ui, pal: &Palette, label: &str, value: &str, mono: bool) 
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let text = if mono {
-                RichText::new(value).font(theme::font_mono(13.5)).color(pal.text)
+                RichText::new(value)
+                    .font(theme::font_mono(13.5))
+                    .color(pal.text)
             } else {
-                RichText::new(value).font(theme::font_body(14.0)).color(pal.text)
+                RichText::new(value)
+                    .font(theme::font_body(14.0))
+                    .color(pal.text)
             };
             ui.add(egui::Label::new(text).truncate());
         });
@@ -225,10 +229,22 @@ pub fn unit_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette, tool: ToolId
                 });
             });
             ui.add_space(2.0);
-            field_full(ui, pal, &mut st.value, "Enter value", theme::font_display(30.0));
+            field_full(
+                ui,
+                pal,
+                &mut st.value,
+                "Enter value",
+                theme::font_display(30.0),
+            );
         });
         ui.add_space(2.0);
-        unit_chips(ui, pal, &format!("unit_from_{}", tool.id()), &symbols, &mut st.from);
+        unit_chips(
+            ui,
+            pal,
+            &format!("unit_from_{}", tool.id()),
+            &symbols,
+            &mut st.from,
+        );
         ui.add_space(4.0);
 
         let swap_clicked = swap_pill(ui, pal);
@@ -281,7 +297,13 @@ pub fn unit_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette, tool: ToolId
             );
         });
         ui.add_space(2.0);
-        unit_chips(ui, pal, &format!("unit_to_{}", tool.id()), &symbols, &mut st.to);
+        unit_chips(
+            ui,
+            pal,
+            &format!("unit_to_{}", tool.id()),
+            &symbols,
+            &mut st.to,
+        );
         ui.add_space(6.0);
 
         // --- Quick reference -------------------------------------------------
@@ -306,8 +328,18 @@ pub fn unit_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette, tool: ToolId
 // Currency (offline, editable indicative rates, BDT base)
 // ---------------------------------------------------------------------------
 
-fn rate_summary(from_code: &str, to_code: &str, from_rate: f64, to_rate: f64, lakh: bool) -> String {
-    let ratio = if to_rate > 0.0 { from_rate / to_rate } else { f64::NAN };
+fn rate_summary(
+    from_code: &str,
+    to_code: &str,
+    from_rate: f64,
+    to_rate: f64,
+    lakh: bool,
+) -> String {
+    let ratio = if to_rate > 0.0 {
+        from_rate / to_rate
+    } else {
+        f64::NAN
+    };
     format!(
         "1 {} = {} {}",
         from_code,
@@ -429,7 +461,14 @@ pub fn currency_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
         ui.add_space(10.0);
         let open = app.currency.show_rates;
         ui.vertical_centered(|ui| {
-            if pill(ui, pal, if open { "Hide rates" } else { "Edit rates" }, open).clicked() {
+            if pill(
+                ui,
+                pal,
+                if open { "Hide rates" } else { "Edit rates" },
+                open,
+            )
+            .clicked()
+            {
                 app.currency.show_rates = !open;
             }
         });
@@ -487,9 +526,7 @@ pub fn currency_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                                 if resp.changed() {
                                     if let Some(rate) = parse_number(buf) {
                                         if rate.is_finite() && rate > 0.0 {
-                                            app.state
-                                                .currency_rates
-                                                .insert(c.code.clone(), rate);
+                                            app.state.currency_rates.insert(c.code.clone(), rate);
                                             save = true;
                                         }
                                     }
@@ -842,8 +879,8 @@ pub fn bmi_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                         "Obese" => pal.danger,
                         _ => pal.accent,
                     };
-                    let (rect, _) =
-                        ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
+                    let (rect, _) = ui
+                        .allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
                     ui.painter()
                         .rect_filled(rect, 20.0, theme::mix(pal.card, cat_color, 0.18));
                     ui.painter().text(
@@ -908,9 +945,7 @@ pub fn land_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
     }
     let lakh = app.state.lakh_crore;
     let RustlyApp {
-        state,
-        land: form,
-        ..
+        state, land: form, ..
     } = app;
     let mut swap = false;
     let mut save = false;
@@ -955,7 +990,13 @@ pub fn land_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                 });
             });
             ui.add_space(2.0);
-            field_full(ui, pal, &mut form.value, "Enter area", theme::font_display(30.0));
+            field_full(
+                ui,
+                pal,
+                &mut form.value,
+                "Enter area",
+                theme::font_display(30.0),
+            );
         });
         ui.add_space(2.0);
         let labels: Vec<&str> = LAND_UNITS.to_vec();
@@ -1145,7 +1186,13 @@ pub fn numeral_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                 );
             });
             ui.add_space(2.0);
-            field_full(ui, pal, &mut form.input, "Enter number", theme::font_mono(26.0));
+            field_full(
+                ui,
+                pal,
+                &mut form.input,
+                "Enter number",
+                theme::font_mono(26.0),
+            );
         });
         ui.add_space(4.0);
 
@@ -1183,11 +1230,13 @@ pub fn numeral_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                 None => "—".to_string(),
             };
             ui.add(
-                egui::Label::new(
-                    RichText::new(out)
-                        .font(theme::font_mono(28.0))
-                        .color(if parsed.is_some() { pal.accent } else { pal.muted }),
-                )
+                egui::Label::new(RichText::new(out).font(theme::font_mono(28.0)).color(
+                    if parsed.is_some() {
+                        pal.accent
+                    } else {
+                        pal.muted
+                    },
+                ))
                 .truncate(),
             );
             if parsed.is_none() {
@@ -1606,7 +1655,9 @@ pub fn gpa_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
     if header_star(app, ui, pal, ToolId::Gpa) {
         return;
     }
-    let RustlyApp { state, gpa: form, .. } = app;
+    let RustlyApp {
+        state, gpa: form, ..
+    } = app;
     let mut toast_msg: Option<(String, bool)> = None;
 
     scroll_body(ui, "gpa_scroll", |ui| {

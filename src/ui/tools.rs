@@ -44,8 +44,13 @@ fn segment_half(ui: &mut Ui, pal: &Palette, label: &str, active: bool, width: f3
     };
     let fg = if active { pal.on_accent } else { pal.muted };
     ui.painter().rect_filled(rect, 14.0, bg);
-    ui.painter()
-        .text(rect.center(), Align2::CENTER_CENTER, label, theme::font_display(14.0), fg);
+    ui.painter().text(
+        rect.center(),
+        Align2::CENTER_CENTER,
+        label,
+        theme::font_display(14.0),
+        fg,
+    );
     resp
 }
 
@@ -72,8 +77,13 @@ fn compact_key(
     };
     let fg = if accent { pal.on_accent } else { pal.text };
     ui.painter().rect_filled(rect, 10.0, bg);
-    ui.painter()
-        .text(rect.center(), Align2::CENTER_CENTER, label, theme::font_display(19.0), fg);
+    ui.painter().text(
+        rect.center(),
+        Align2::CENTER_CENTER,
+        label,
+        theme::font_display(19.0),
+        fg,
+    );
     resp
 }
 
@@ -256,13 +266,7 @@ fn words_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                         .color(pal.accent),
                 );
                 ui.add_space(2.0);
-                super::field_full(
-                    ui,
-                    pal,
-                    &mut form.input,
-                    "0",
-                    theme::font_display(28.0),
-                );
+                super::field_full(ui, pal, &mut form.input, "0", theme::font_display(28.0));
             });
             ui.add_space(6.0);
 
@@ -344,7 +348,11 @@ fn words_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             for (label, action, style) in keys {
-                let fs = if style == super::KeyStyle::Num { 20.0 } else { 17.0 };
+                let fs = if style == super::KeyStyle::Num {
+                    20.0
+                } else {
+                    17.0
+                };
                 if super::key(ui, pal, label, kw, key_h, style, fs).clicked() {
                     act = Some(action);
                 }
@@ -396,8 +404,16 @@ fn words_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
             });
         });
         let tall = key_h * 2.0 + gap;
-        if super::key(ui, pal, icons::CHECK, kw.max(40.0), tall, super::KeyStyle::Op, 24.0)
-            .clicked()
+        if super::key(
+            ui,
+            pal,
+            icons::CHECK,
+            kw.max(40.0),
+            tall,
+            super::KeyStyle::Op,
+            24.0,
+        )
+        .clicked()
         {
             act = Some("ok");
         }
@@ -450,39 +466,35 @@ fn words_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
 // ---------------------------------------------------------------------------
 
 fn stat_card(ui: &mut Ui, pal: &Palette, label: &str, buf: &mut String, width: f32, active: bool) {
-    ui.allocate_ui_with_layout(
-        Vec2::new(width, 82.0),
-        Layout::top_down(Align::Min),
-        |ui| {
-            let frame = Frame::new()
-                .fill(pal.card)
-                .corner_radius(f32::from(theme::RADIUS))
-                .inner_margin(Margin::symmetric(14, 12));
-            let frame = if active {
-                frame.stroke(Stroke::new(1.0, pal.accent))
-            } else {
-                frame
-            };
-            frame.show(ui, |ui| {
-                ui.set_min_width(width - 28.0);
-                ui.set_max_width(width - 28.0);
-                ui.spacing_mut().item_spacing.y = 2.0;
-                ui.label(
-                    RichText::new(label)
-                        .font(theme::font_body(11.0))
-                        .color(if active { pal.accent } else { pal.muted }),
-                );
-                ui.add(
-                    egui::TextEdit::singleline(buf)
-                        .font(theme::font_display(19.0))
-                        .text_color(pal.text)
-                        .frame(Frame::NONE)
-                        .margin(Margin::ZERO)
-                        .desired_width(width - 28.0),
-                );
-            });
-        },
-    );
+    ui.allocate_ui_with_layout(Vec2::new(width, 82.0), Layout::top_down(Align::Min), |ui| {
+        let frame = Frame::new()
+            .fill(pal.card)
+            .corner_radius(f32::from(theme::RADIUS))
+            .inner_margin(Margin::symmetric(14, 12));
+        let frame = if active {
+            frame.stroke(Stroke::new(1.0, pal.accent))
+        } else {
+            frame
+        };
+        frame.show(ui, |ui| {
+            ui.set_min_width(width - 28.0);
+            ui.set_max_width(width - 28.0);
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.label(
+                RichText::new(label)
+                    .font(theme::font_body(11.0))
+                    .color(if active { pal.accent } else { pal.muted }),
+            );
+            ui.add(
+                egui::TextEdit::singleline(buf)
+                    .font(theme::font_display(19.0))
+                    .text_color(pal.text)
+                    .frame(Frame::NONE)
+                    .margin(Margin::ZERO)
+                    .desired_width(width - 28.0),
+            );
+        });
+    });
 }
 
 fn zakat_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
@@ -519,15 +531,19 @@ fn zakat_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                 });
             });
             ui.add_space(2.0);
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(crate::convert::format_number(res.due, lakh))
-                            .font(theme::font_display(32.0))
-                            .color(pal.accent),
-                    )
-                    .truncate(),
-                );
+            // Must sit inside a horizontal row: a bare right-to-left layout in a
+            // vertical parent claims all remaining height and hides the fields below.
+            ui.horizontal(|ui| {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(crate::convert::format_number(res.due, lakh))
+                                .font(theme::font_display(32.0))
+                                .color(pal.accent),
+                        )
+                        .truncate(),
+                    );
+                });
             });
             ui.add_space(6.0);
             hline(ui, pal);
@@ -604,9 +620,7 @@ fn step_solver_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
         return;
     }
     let RustlyApp {
-        state,
-        steps: form,
-        ..
+        state, steps: form, ..
     } = app;
     let lakh = state.lakh_crore;
 
@@ -641,10 +655,8 @@ fn step_solver_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                     for (i, step) in steps.iter().enumerate() {
                         card(ui, pal, |ui| {
                             ui.horizontal(|ui| {
-                                let (badge, _) = ui.allocate_exact_size(
-                                    Vec2::splat(28.0),
-                                    Sense::hover(),
-                                );
+                                let (badge, _) =
+                                    ui.allocate_exact_size(Vec2::splat(28.0), Sense::hover());
                                 ui.painter().rect_filled(badge, 8.0, pal.key);
                                 ui.painter().text(
                                     badge.center(),
@@ -929,8 +941,8 @@ fn password_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
 #[cfg(test)]
 mod tests {
     use crate::convert::{
-        amount_in_words, cash_totals, password_entropy_bits, password_strength, solve_steps,
-        zakat, DENOMINATIONS,
+        amount_in_words, cash_totals, password_entropy_bits, password_strength, solve_steps, zakat,
+        DENOMINATIONS,
     };
 
     #[test]
@@ -942,7 +954,10 @@ mod tests {
         counts[1] = 6; // 6 × 500
         let (notes, total) = cash_totals(&counts);
         assert_eq!(notes, 10);
-        assert_eq!(total, 4 * u64::from(DENOMINATIONS[0]) + 6 * u64::from(DENOMINATIONS[1]));
+        assert_eq!(
+            total,
+            4 * u64::from(DENOMINATIONS[0]) + 6 * u64::from(DENOMINATIONS[1])
+        );
         assert_eq!(total, 7_000);
 
         // Saturates rather than overflowing on absurd counts.
@@ -967,7 +982,9 @@ mod tests {
 
     #[test]
     fn zakat_design_example_is_eligible() {
-        let res = zakat(240_000.0, 180_000.0, 45_000.0, 320_000.0, 60_000.0, 85_000.0);
+        let res = zakat(
+            240_000.0, 180_000.0, 45_000.0, 320_000.0, 60_000.0, 85_000.0,
+        );
         assert!((res.net_assets - 725_000.0).abs() < 1e-6);
         assert!(res.eligible);
         assert!((res.due - 18_125.0).abs() < 1e-6);

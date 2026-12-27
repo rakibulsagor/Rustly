@@ -39,9 +39,16 @@ fn switch(ui: &mut Ui, pal: &Palette, on: bool) -> Response {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 30.0), Sense::click());
     let bg = if on { pal.accent } else { pal.key };
     ui.painter().rect_filled(rect, 15.0, bg);
-    let knob_x = if on { rect.right() - 15.0 } else { rect.left() + 15.0 };
-    ui.painter()
-        .circle_filled(egui::pos2(knob_x, rect.center().y), 11.0, egui::Color32::WHITE);
+    let knob_x = if on {
+        rect.right() - 15.0
+    } else {
+        rect.left() + 15.0
+    };
+    ui.painter().circle_filled(
+        egui::pos2(knob_x, rect.center().y),
+        11.0,
+        egui::Color32::WHITE,
+    );
     resp
 }
 
@@ -115,7 +122,7 @@ pub fn settings_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                                 .color(pal.text),
                         );
                         ui.label(
-                            egui::RichText::new("Calculator & Converter · v1.0")
+                            egui::RichText::new("Calculator & Converter · v1.0.0")
                                 .font(theme::font_body(12.5))
                                 .color(pal.muted),
                         );
@@ -128,38 +135,36 @@ pub fn settings_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
             ui.add_space(2.0);
 
             // --- Theme toggle -------------------------------------------------
-            setting_row(
-                ui,
-                pal,
-                "Theme",
-                "Dark or light surface",
-                |ui| {
-                    let mut clicked: Option<bool> = None;
-                    egui::Frame::new()
-                        .fill(pal.field)
-                        .corner_radius(20.0)
-                        .inner_margin(Margin::same(4))
-                        .show(ui, |ui| {
-                            ui.spacing_mut().item_spacing.x = 2.0;
-                            if theme_segment(ui, pal, "Dark", icons::DARK_MODE, app.state.dark).clicked() {
-                                clicked = Some(true);
-                            }
-                            if theme_segment(ui, pal, "Light", icons::LIGHT_MODE, !app.state.dark).clicked() {
-                                clicked = Some(false);
-                            }
-                        });
-                    if let Some(d) = clicked {
-                        new_dark = Some(d);
-                    }
-                    // Return a response for the row closure's type only; clicks are
-                    // captured through `new_dark`.
-                    ui.interact(
-                        ui.max_rect(),
-                        ui.scope_id().with("theme_control_sink"),
-                        Sense::hover(),
-                    )
-                },
-            );
+            setting_row(ui, pal, "Theme", "Dark or light surface", |ui| {
+                let mut clicked: Option<bool> = None;
+                egui::Frame::new()
+                    .fill(pal.field)
+                    .corner_radius(20.0)
+                    .inner_margin(Margin::same(4))
+                    .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        if theme_segment(ui, pal, "Dark", icons::DARK_MODE, app.state.dark)
+                            .clicked()
+                        {
+                            clicked = Some(true);
+                        }
+                        if theme_segment(ui, pal, "Light", icons::LIGHT_MODE, !app.state.dark)
+                            .clicked()
+                        {
+                            clicked = Some(false);
+                        }
+                    });
+                if let Some(d) = clicked {
+                    new_dark = Some(d);
+                }
+                // Return a response for the row closure's type only; clicks are
+                // captured through `new_dark`.
+                ui.interact(
+                    ui.max_rect(),
+                    ui.scope_id().with("theme_control_sink"),
+                    Sense::hover(),
+                )
+            });
             ui.add_space(2.0);
 
             // --- Accent -------------------------------------------------------
@@ -183,15 +188,14 @@ pub fn settings_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
                     ui.spacing_mut().item_spacing.x = 12.0;
                     for preset in &ACCENT_PRESETS {
                         let selected = app.state.accent == preset.rgb;
-                        let color = egui::Color32::from_rgb(preset.rgb[0], preset.rgb[1], preset.rgb[2]);
-                        let (rect, resp) = ui.allocate_exact_size(Vec2::splat(42.0), Sense::click());
+                        let color =
+                            egui::Color32::from_rgb(preset.rgb[0], preset.rgb[1], preset.rgb[2]);
+                        let (rect, resp) =
+                            ui.allocate_exact_size(Vec2::splat(42.0), Sense::click());
                         let c = rect.center();
                         if selected {
-                            ui.painter().circle_stroke(
-                                c,
-                                20.0,
-                                egui::Stroke::new(2.0, pal.text),
-                            );
+                            ui.painter()
+                                .circle_stroke(c, 20.0, egui::Stroke::new(2.0, pal.text));
                             ui.painter().circle_filled(c, 15.0, color);
                             ui.painter().text(
                                 c,
@@ -282,9 +286,12 @@ pub fn settings_screen(app: &mut RustlyApp, ui: &mut Ui, pal: &Palette) {
             ui.add_space(12.0);
             ui.vertical_centered(|ui| {
                 ui.label(
-                    egui::RichText::new(format!("Rustly v{} · Pure Rust · Works offline", env!("CARGO_PKG_VERSION")))
-                        .font(theme::font_body(11.5))
-                        .color(pal.muted),
+                    egui::RichText::new(format!(
+                        "Rustly v{} · Pure Rust · Works offline",
+                        env!("CARGO_PKG_VERSION")
+                    ))
+                    .font(theme::font_body(11.5))
+                    .color(pal.muted),
                 );
             });
             ui.add_space(16.0);

@@ -39,11 +39,26 @@ pub struct AccentPreset {
 }
 
 pub const ACCENT_PRESETS: [AccentPreset; 5] = [
-    AccentPreset { name: "Amber", rgb: [0xFF, 0x8A, 0x00] },
-    AccentPreset { name: "Gold", rgb: [0xC4, 0x8A, 0x08] },
-    AccentPreset { name: "Crimson", rgb: [0xBA, 0x1A, 0x1A] },
-    AccentPreset { name: "Sand", rgb: [0xE5, 0xDC, 0xCD] },
-    AccentPreset { name: "Slate", rgb: [0x5B, 0x64, 0x72] },
+    AccentPreset {
+        name: "Amber",
+        rgb: [0xFF, 0x8A, 0x00],
+    },
+    AccentPreset {
+        name: "Gold",
+        rgb: [0xC4, 0x8A, 0x08],
+    },
+    AccentPreset {
+        name: "Crimson",
+        rgb: [0xBA, 0x1A, 0x1A],
+    },
+    AccentPreset {
+        name: "Sand",
+        rgb: [0xE5, 0xDC, 0xCD],
+    },
+    AccentPreset {
+        name: "Slate",
+        rgb: [0x5B, 0x64, 0x72],
+    },
 ];
 
 pub fn accent_name(rgb: [u8; 3]) -> &'static str {
@@ -92,7 +107,10 @@ pub struct Theme {
 
 impl Default for Theme {
     fn default() -> Self {
-        Self { dark: true, accent: ACCENT_PRESETS[0].rgb }
+        Self {
+            dark: true,
+            accent: ACCENT_PRESETS[0].rgb,
+        }
     }
 }
 
@@ -375,10 +393,14 @@ pub fn apply_style(ctx: &egui::Context, theme: Theme) {
         style.spacing.combo_width = 160.0;
         style.spacing.interact_size = egui::vec2(40.0, 40.0);
         style.spacing.scroll.bar_width = 3.0;
-        style.text_styles.insert(TextStyle::Heading, font_display(24.0));
+        style
+            .text_styles
+            .insert(TextStyle::Heading, font_display(24.0));
         style.text_styles.insert(TextStyle::Body, font_body(14.0));
         style.text_styles.insert(TextStyle::Button, font_body(15.0));
         style.text_styles.insert(TextStyle::Small, font_body(12.0));
-        style.text_styles.insert(TextStyle::Monospace, font_mono(14.0));
+        style
+            .text_styles
+            .insert(TextStyle::Monospace, font_mono(14.0));
     });
 }

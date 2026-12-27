@@ -660,7 +660,10 @@ impl RustlyApp {
             self.toast = None;
             return;
         }
-        let painter = ctx.layer_painter(egui::LayerId::new(Order::Foreground, egui::Id::unique("rustly_toast")));
+        let painter = ctx.layer_painter(egui::LayerId::new(
+            Order::Foreground,
+            egui::Id::unique("rustly_toast"),
+        ));
         let font = theme::font_body(14.0);
         let bg = if toast.error { pal.danger } else { pal.key };
         let fg = Color32::WHITE;
@@ -675,7 +678,10 @@ impl RustlyApp {
         );
         painter.rect_filled(rect, h / 2.0, bg);
         painter.galley(
-            egui::pos2(rect.center().x - size.x / 2.0, rect.center().y - size.y / 2.0),
+            egui::pos2(
+                rect.center().x - size.x / 2.0,
+                rect.center().y - size.y / 2.0,
+            ),
             galley,
             fg,
         );
@@ -708,7 +714,10 @@ impl RustlyApp {
                 ToolId::Land => units::land_screen(self, ui, pal),
                 ToolId::Emi => units::emi_screen(self, ui, pal),
                 ToolId::Bmi => units::bmi_screen(self, ui, pal),
-                ToolId::CashCounter | ToolId::Words | ToolId::Zakat | ToolId::StepSolver
+                ToolId::CashCounter
+                | ToolId::Words
+                | ToolId::Zakat
+                | ToolId::StepSolver
                 | ToolId::PasswordEntropy => tools::tool_screen(self, ui, pal, tool),
             },
         }
@@ -882,30 +891,66 @@ pub fn tool_header(ui: &mut Ui, pal: &Palette, tool: ToolId, active: bool) -> (b
     (back, star)
 }
 
-pub fn key(ui: &mut Ui, pal: &Palette, label: &str, width: f32, height: f32, style: KeyStyle, font_size: f32) -> Response {
+pub fn key(
+    ui: &mut Ui,
+    pal: &Palette,
+    label: &str,
+    width: f32,
+    height: f32,
+    style: KeyStyle,
+    font_size: f32,
+) -> Response {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, height), Sense::click());
     let (bg, fg) = match style {
         KeyStyle::Num => (
-            if resp.is_pointer_button_down_on() { pal.key_pressed } else { pal.key },
+            if resp.is_pointer_button_down_on() {
+                pal.key_pressed
+            } else {
+                pal.key
+            },
             pal.text,
         ),
         KeyStyle::Func => (
-            if resp.is_pointer_button_down_on() { pal.key_pressed } else { pal.card },
+            if resp.is_pointer_button_down_on() {
+                pal.key_pressed
+            } else {
+                pal.card
+            },
             pal.text,
         ),
         KeyStyle::Op => (
-            if resp.is_pointer_button_down_on() { pal.accent_pressed } else { pal.accent },
+            if resp.is_pointer_button_down_on() {
+                pal.accent_pressed
+            } else {
+                pal.accent
+            },
             pal.on_accent,
         ),
     };
     let radius = (height * 0.32).min(18.0);
     ui.painter().rect_filled(rect, radius, bg);
     let single = label.chars().count() == 1;
-    let pua = label.chars().next().map(|c| ('\u{e000}'..='\u{f8ff}').contains(&c)).unwrap_or(false);
+    let pua = label
+        .chars()
+        .next()
+        .map(|c| ('\u{e000}'..='\u{f8ff}').contains(&c))
+        .unwrap_or(false);
     if single && pua {
-        ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, theme::font_icon(font_size + 2.0), fg);
+        ui.painter().text(
+            rect.center(),
+            Align2::CENTER_CENTER,
+            label,
+            theme::font_icon(font_size + 2.0),
+            fg,
+        );
     } else {
-        ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, theme::font_display(font_size), fg);
+        ui.painter().text(
+            rect.center(),
+            Align2::CENTER_CENTER,
+            label,
+            theme::font_display(font_size),
+            fg,
+        );
     }
     resp
 }
@@ -932,7 +977,8 @@ pub fn chip(ui: &mut Ui, pal: &Palette, label: &str, selected: bool) -> Response
     };
     let fg = if selected { pal.on_accent } else { pal.text };
     ui.painter().rect_filled(rect, 17.0, bg);
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
+    ui.painter()
+        .text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
     resp
 }
 
@@ -942,26 +988,53 @@ pub fn pill(ui: &mut Ui, pal: &Palette, label: &str, emphasized: bool) -> Respon
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, 36.0), Sense::click());
     let (bg, fg) = if emphasized {
         (
-            if resp.is_pointer_button_down_on() { pal.accent_pressed } else { pal.accent },
+            if resp.is_pointer_button_down_on() {
+                pal.accent_pressed
+            } else {
+                pal.accent
+            },
             pal.on_accent,
         )
     } else {
         (
-            if resp.is_pointer_button_down_on() { pal.key_pressed } else if resp.hovered() { theme::mix(pal.key, pal.text, 0.08) } else { pal.key },
+            if resp.is_pointer_button_down_on() {
+                pal.key_pressed
+            } else if resp.hovered() {
+                theme::mix(pal.key, pal.text, 0.08)
+            } else {
+                pal.key
+            },
             pal.text,
         )
     };
     ui.painter().rect_filled(rect, 18.0, bg);
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
+    ui.painter()
+        .text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
     resp
 }
 
 /// Wide filled action button (Save, Add, Confirm...).
-pub fn primary_button(ui: &mut Ui, pal: &Palette, label: &str, width: f32, height: f32) -> Response {
+pub fn primary_button(
+    ui: &mut Ui,
+    pal: &Palette,
+    label: &str,
+    width: f32,
+    height: f32,
+) -> Response {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, height), Sense::click());
-    let bg = if resp.is_pointer_button_down_on() { pal.accent_pressed } else { pal.accent };
+    let bg = if resp.is_pointer_button_down_on() {
+        pal.accent_pressed
+    } else {
+        pal.accent
+    };
     ui.painter().rect_filled(rect, 16.0, bg);
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, theme::font_display(15.0), pal.on_accent);
+    ui.painter().text(
+        rect.center(),
+        Align2::CENTER_CENTER,
+        label,
+        theme::font_display(15.0),
+        pal.on_accent,
+    );
     resp
 }
 
@@ -997,7 +1070,14 @@ pub fn fav_pill(ui: &mut Ui, pal: &Palette, icon: &str, label: &str) -> Response
 
 /// Styled text field. `width` is the editable width; callers usually pass the
 /// available width minus the 24px horizontal padding of the field frame.
-pub fn field(ui: &mut Ui, pal: &Palette, buf: &mut String, hint: &str, font: FontId, width: f32) -> Response {
+pub fn field(
+    ui: &mut Ui,
+    pal: &Palette,
+    buf: &mut String,
+    hint: &str,
+    font: FontId,
+    width: f32,
+) -> Response {
     let width = width.max(32.0);
     Frame::new()
         .fill(pal.field)
@@ -1018,24 +1098,52 @@ pub fn field(ui: &mut Ui, pal: &Palette, buf: &mut String, hint: &str, font: Fon
 }
 
 /// Field padded to match a full-width card row.
-pub fn field_full(ui: &mut Ui, pal: &Palette, buf: &mut String, hint: &str, font: FontId) -> Response {
+pub fn field_full(
+    ui: &mut Ui,
+    pal: &Palette,
+    buf: &mut String,
+    hint: &str,
+    font: FontId,
+) -> Response {
     let w = (ui.available_width() - 24.0).max(32.0);
     field(ui, pal, buf, hint, font, w)
 }
 
 /// A labelled input row: small muted label above a styled field.
-pub fn labelled_field(ui: &mut Ui, pal: &Palette, label: &str, buf: &mut String, hint: &str, width: f32) -> Response {
+pub fn labelled_field(
+    ui: &mut Ui,
+    pal: &Palette,
+    label: &str,
+    buf: &mut String,
+    hint: &str,
+    width: f32,
+) -> Response {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 5.0;
-        ui.label(RichText::new(label).font(theme::font_body(11.5)).color(pal.muted));
+        ui.label(
+            RichText::new(label)
+                .font(theme::font_body(11.5))
+                .color(pal.muted),
+        );
         field(ui, pal, buf, hint, theme::font_body(15.0), width - 24.0)
     })
     .inner
 }
 
-pub fn result_hero(ui: &mut Ui, pal: &Palette, label: &str, value: &str, accent: bool, footnote: &str) {
+pub fn result_hero(
+    ui: &mut Ui,
+    pal: &Palette,
+    label: &str,
+    value: &str,
+    accent: bool,
+    footnote: &str,
+) {
     card(ui, pal, |ui| {
-        ui.label(RichText::new(label).font(theme::font_body(11.5)).color(pal.muted));
+        ui.label(
+            RichText::new(label)
+                .font(theme::font_body(11.5))
+                .color(pal.muted),
+        );
         ui.add_space(2.0);
         ui.add(
             egui::Label::new(
@@ -1140,7 +1248,13 @@ fn segment(ui: &mut Ui, pal: &Palette, label: &str, active: bool) -> Response {
         ui.painter().rect_filled(rect, 18.0, pal.accent);
     }
     let color = if active { pal.on_accent } else { pal.muted };
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, theme::font_display(14.5), color);
+    ui.painter().text(
+        rect.center(),
+        Align2::CENTER_CENTER,
+        label,
+        theme::font_display(14.5),
+        color,
+    );
     resp
 }
 
@@ -1228,6 +1342,145 @@ mod tests {
                 render_frame(&mut app, &ctx);
                 render_frame(&mut app, &ctx);
             }
+        }
+    }
+
+    fn collect_text(shape: &egui::Shape, out: &mut String) {
+        match shape {
+            egui::Shape::Text(t) => {
+                out.push_str(&t.galley.text());
+                out.push('\n');
+            }
+            egui::Shape::Vec(shapes) => {
+                for s in shapes {
+                    collect_text(s, out);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Run a screen and return all text painted in its last of two frames.
+    fn screen_text(app: &mut RustlyApp, ctx: &egui::Context, screen: Screen) -> String {
+        app.screen = screen;
+        let raw = RawInput {
+            screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(380.0, 820.0))),
+            ..Default::default()
+        };
+        let pal = app.theme.palette();
+        let first = ctx.run_ui(raw.clone(), |ui| {
+            ui.set_width(380.0);
+            app.dispatch(ui, &pal);
+        });
+        first.drop_without_applying_deltas();
+        let output = ctx.run_ui(raw, |ui| {
+            ui.set_width(380.0);
+            app.dispatch(ui, &pal);
+        });
+        let mut text = String::new();
+        for clipped in &output.shapes {
+            collect_text(&clipped.shape, &mut text);
+        }
+        output.drop_without_applying_deltas();
+        text
+    }
+
+    #[test]
+    fn key_screens_render_expected_content() {
+        let ctx = egui::Context::default();
+        crate::theme::install_fonts(&ctx);
+        let mut app = RustlyApp::from_state(AppState::default());
+
+        // Calculator: live preview of the typed expression.
+        app.calc.input = "12,450 × 1.18 + 320".to_string();
+        let text = screen_text(&mut app, &ctx, Screen::Calculator);
+        for needle in ["12,450 × 1.18 + 320", "15,011", "Scientific"] {
+            assert!(text.contains(needle), "calculator missing {needle:?}");
+        }
+
+        // History: empty state, then Today/Yesterday grouping.
+        let text = screen_text(&mut app, &ctx, Screen::History);
+        assert!(
+            text.contains("No calculations yet"),
+            "history empty state missing"
+        );
+        let now = unix_now();
+        app.state.history.push(crate::storage::HistoryEntry {
+            expression: "2 + 3".to_string(),
+            result: "5".to_string(),
+            value: 5.0,
+            timestamp: now,
+        });
+        app.state.history.push(crate::storage::HistoryEntry {
+            expression: "9 × 9".to_string(),
+            result: "81".to_string(),
+            value: 81.0,
+            timestamp: now.saturating_sub(90_000),
+        });
+        let text = screen_text(&mut app, &ctx, Screen::History);
+        for needle in ["TODAY", "YESTERDAY", "2 + 3", "81"] {
+            assert!(text.contains(needle), "history missing {needle:?}");
+        }
+
+        // Converter grid.
+        let text = screen_text(&mut app, &ctx, Screen::Converter);
+        for needle in ["FAVORITES", "ALL TOOLS", "Currency", "Zakat"] {
+            assert!(text.contains(needle), "converter missing {needle:?}");
+        }
+
+        // Settings.
+        let text = screen_text(&mut app, &ctx, Screen::Settings);
+        for needle in ["Rustly", "v1.0.0", "APPEARANCE", "Theme"] {
+            assert!(text.contains(needle), "settings missing {needle:?}");
+        }
+
+        // Cash counter: 10 × 1000 notes → 10,000 BDT.
+        app.cash.counts[0] = 10;
+        let text = screen_text(&mut app, &ctx, Screen::Tool(ToolId::CashCounter));
+        for needle in ["Cash Counter", "Grand total", "Total notes", "10,000 BDT"] {
+            assert!(text.contains(needle), "cash counter missing {needle:?}");
+        }
+
+        // Amount in words: the design example.
+        app.words.input = "125450.75".to_string();
+        let text = screen_text(&mut app, &ctx, Screen::Tool(ToolId::Words));
+        for needle in [
+            "In words",
+            "One Lakh Twenty-Five Thousand Four Hundred Fifty Taka and Seventy-Five Paisa",
+            "International",
+        ] {
+            assert!(text.contains(needle), "words missing {needle:?}");
+        }
+
+        // Zakat: design defaults → net 725,000, due 18,125.
+        let text = screen_text(&mut app, &ctx, Screen::Tool(ToolId::Zakat));
+        for needle in [
+            "Zakat due (2.5%)",
+            "Eligible",
+            "18,125",
+            "7,25,000 BDT",
+            "Net assets",
+            "NISAB THRESHOLD",
+        ] {
+            assert!(text.contains(needle), "zakat missing {needle:?}");
+        }
+
+        // Step solver: default design expression resolves step by step.
+        let text = screen_text(&mut app, &ctx, Screen::Tool(ToolId::StepSolver));
+        for needle in [
+            "Final result",
+            "14,771",
+            "12,450 × 1.18 = 14,691",
+            "14,691 + 80",
+        ] {
+            assert!(text.contains(needle), "step solver missing {needle:?}");
+        }
+
+        // Password entropy: design example is "Strong" with 92.0 bits.
+        app.password.input = "Tr0ub4dor&3!x9".to_string();
+        let text = screen_text(&mut app, &ctx, Screen::Tool(ToolId::PasswordEntropy));
+        for needle in ["Strength", "Strong", "92.0 bits", "Not saved or logged"] {
+            assert!(text.contains(needle), "password missing {needle:?}");
         }
     }
 
