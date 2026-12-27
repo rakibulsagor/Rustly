@@ -5,10 +5,11 @@ First public release of **Rustly** — a purely Rust calculator and converter fo
 ## Download
 
 - **APK:** `rustly-1.0.0.apk` (attach to this release)
-- **Package:** `com.rustly.app` · **Version name:** `1.0.0` · **Version code:** `1`
+- **Package:** `com.rustly.app` · **Version name:** `1.0.0` · **Version code:** `16842752`
 - **Requirements:** Android 7.0+ (API 24), portrait
 - **ABIs:** `arm64-v8a`, `armeabi-v7a`
-- **SHA-256:** `<fill-after-build>`
+- **Size:** 19,670,854 bytes (~18.8 MiB)
+- **SHA-256:** `63225f3094bb7bcfd567a807c12c52a120a129ab55c68881337a5532d35fe587`
 
 ## What's inside
 
