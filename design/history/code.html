@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History — Rustly</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FF8A00',
+        'on-accent': '#0F1115',
+        'accent-pressed': '#DC7600',
+        'accent-soft': '#FFEDE3',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'light-background': '#F5F6F8',
+        'light-on-background': '#111318',
+        'light-card': '#FFFFFF',
+        'light-on-card': '#111318',
+        'light-function-key': '#E4E7EE',
+        'light-on-function-key': '#111318',
+        'light-muted': '#5E6470',
+        'light-border': '#E4E7EE',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#FFFFFF',
+        'dark-card': '#1C1F26',
+        'dark-on-card': '#FFFFFF',
+        'dark-function-key': '#2A2F3A',
+        'dark-on-function-key': '#FFFFFF',
+        'dark-muted': '#8A8F98',
+        'dark-border': '#2A2F3A',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'md': '16px',
+        'DEFAULT': '20px',
+        'card': '20px',
+        'key': '20px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'key-gap': '10px',
+        'md': '12px',
+        'page-pad': '16px',
+        'lg': '20px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'key-press': '80ms',
+        'tab-switch': '200ms',
+      },
+      transitionDelay: {
+        'key-press': '0ms',
+        'tab-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'key-press': 'ease-out',
+        'tab-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto p-page-pad flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Task Flow Header -->
+    <header class="flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-md">
+        <a href="../calculator/Calculator.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Calculator" class="w-11 h-11 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card flex items-center justify-center hover:opacity-85">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-title-lg text-light-on-background dark:text-dark-on-background" data-design-text-token="title-lg">History</h1>
+      </div>
+
+      <button id="clear-history-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="h-11 px-page-pad rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key inline-flex items-center gap-sm font-body text-body-md hover:opacity-90">
+        <span class="material-symbols-outlined text-title-md text-accent" aria-hidden="true">delete_sweep</span>
+        <span data-design-text-token="body-md">Clear</span>
+      </button>
+    </header>
+
+    <main class="flex flex-col gap-lg">
+      <!-- Today -->
+      <section aria-labelledby="today-heading" class="flex flex-col gap-sm">
+        <h2 id="today-heading" class="font-body text-label-md text-light-muted dark:text-dark-muted uppercase tracking-wider" data-design-text-token="label-md">Today</h2>
+        <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="flex flex-col gap-key-gap">
+          <li class="p-page-pad rounded-card bg-light-card dark:bg-dark-card flex flex-col items-end gap-xs">
+            <span class="font-body text-body-md text-light-muted dark:text-dark-muted tabular-nums" data-design-text-token="body-md">12,450 × 1.18 + 320</span>
+            <span class="font-headline text-headline-md text-light-on-card dark:text-dark-on-card tabular-nums" data-design-text-token="headline-md">= 15,011</span>
+          </li>
+          <li class="p-page-pad rounded-card bg-light-card dark:bg-dark-card flex flex-col items-end gap-xs">
+            <span class="font-body text-body-md text-light-muted dark:text-dark-muted tabular-nums" data-design-text-token="body-md">4,80,000 ÷ 12</span>
+            <span class="font-headline text-headline-md text-light-on-card dark:text-dark-on-card tabular-nums" data-design-text-token="headline-md">= 40,000</span>
+          </li>
+          <li class="p-page-pad rounded-card bg-light-card dark:bg-dark-card flex flex-col items-end gap-xs">
+            <span class="font-body text-body-md text-light-muted dark:text-dark-muted tabular-nums" data-design-text-token="body-md">2,850 − 15%</span>
+            <span class="font-headline text-headline-md text-light-on-card dark:text-dark-on-card tabular-nums" data-design-text-token="headline-md">= 2,422.5</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Yesterday -->
+      <section aria-labelledby="yesterday-heading" class="flex flex-col gap-sm">
+        <h2 id="yesterday-heading" class="font-body text-label-md text-light-muted dark:text-dark-muted uppercase tracking-wider" data-design-text-token="label-md">Yesterday</h2>
+        <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="flex flex-col gap-key-gap">
+          <li class="p-page-pad rounded-card bg-light-card dark:bg-dark-card flex flex-col items-end gap-xs">
+            <span class="font-body text-body-md text-light-muted dark:text-dark-muted tabular-nums" data-design-text-token="body-md">192 × 3.7854</span>
+            <span class="font-headline text-headline-md text-light-on-card dark:text-dark-on-card tabular-nums" data-design-text-token="headline-md">= 726.7968</span>
+          </li>
+          <li class="p-page-pad rounded-card bg-light-card dark:bg-dark-card flex flex-col items-end gap-xs">
+            <span class="font-body text-body-md text-light-muted dark:text-dark-muted tabular-nums" data-design-text-token="body-md">64,500 + 18,240 + 9,100</span>
+            <span class="font-headline text-headline-md text-light-on-card dark:text-dark-on-card tabular-nums" data-design-text-token="headline-md">= 91,840</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

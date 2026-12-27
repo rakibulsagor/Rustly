@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator — Rustly</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FF8A00',
+        'on-accent': '#0F1115',
+        'accent-pressed': '#DC7600',
+        'accent-soft': '#FFEDE3',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'light-background': '#F5F6F8',
+        'light-on-background': '#111318',
+        'light-card': '#FFFFFF',
+        'light-on-card': '#111318',
+        'light-function-key': '#E4E7EE',
+        'light-on-function-key': '#111318',
+        'light-muted': '#5E6470',
+        'light-border': '#E4E7EE',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#FFFFFF',
+        'dark-card': '#1C1F26',
+        'dark-on-card': '#FFFFFF',
+        'dark-function-key': '#2A2F3A',
+        'dark-on-function-key': '#FFFFFF',
+        'dark-muted': '#8A8F98',
+        'dark-border': '#2A2F3A',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'md': '16px',
+        'DEFAULT': '20px',
+        'card': '20px',
+        'key': '20px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'key-gap': '10px',
+        'md': '12px',
+        'page-pad': '16px',
+        'lg': '20px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'key-press': '80ms',
+        'tab-switch': '200ms',
+      },
+      transitionDelay: {
+        'key-press': '0ms',
+        'tab-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'key-press': 'ease-out',
+        'tab-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto p-page-pad flex flex-col justify-between gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Navigation Shell -->
+    <header class="flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgeG1sbnM6YzJwYT0iaHR0cDovL2MycGEub3JnL21hbmlmZXN0Ij4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iI0ZGOEEwMCIvPgogIDxnIGZpbGw9IiMwRjExMTUiPgogICAgPHJlY3QgeD0iMTA0IiB5PSIxMDQiIHdpZHRoPSIxNDQiIGhlaWdodD0iMTQ0IiByeD0iNDAiLz4KICAgIDxyZWN0IHg9IjI2NCIgeT0iMTA0IiB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjE0NCIgcng9IjQwIi8+CiAgICA8cmVjdCB4PSIxMDQiIHk9IjI2NCIgd2lkdGg9IjE0NCIgaGVpZ2h0PSIxNDQiIHJ4PSI0MCIvPgogICAgPHJlY3QgeD0iMjY0IiB5PSIyNjQiIHdpZHRoPSIxNDQiIGhlaWdodD0iMTQ0IiByeD0iNDAiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIwIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTE0MCAxNzZIMjEyTTE3NiAxNDBWMjEyTTMwMCAxNzZIMzcyTTE1MCAzMTBMMjAyIDM2Mk0yMDIgMzEwTDE1MCAzNjJNMzAwIDMxOEgzNzJNMzAwIDM1NEgzNzIiLz4KICA8L2c+CjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUcGxNamhoTUdFME1TMDBOemM0TFRSbE9XSXRZV1JoWWkxbVlqZGpOR000TlRFNU5Ua0FBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphR2tLdEQvT0NpYW5JQnVZU2ZjTnRpc0FBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEcGlNall6TWpGaFlpMDNNR00yTFRSbFpqY3RPRFUwWlMwMll6SmxZVEEyT0Rsa05HTnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob2NoS0lNMmJBb0tObmtoWEJ2VFkydFFBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2dYMTN3YS9YWVFCY3FlUDM4Rmw4bnBXMlRGemFSSXZ6RFA0cDNVY0ZaUlN1a1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphR1A1N21jTmtJVVk1S1kvbmtSdk1TMEFBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTUFBQUFBQUFBQUFBQUFBQUFaR2hoYzJoWUlMRm03b0EyL2t4b3VNWHhqQTBzbzZNZk5TNGVjMjZXeXpLOVIvbXhETjhDWkc1aGJXVnVhblZ0WW1ZZ2JXRnVhV1psYzNScVpYaGpiSFZ6YVc5dWM0R2laWE4wWVhKMEdRS1dabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9tVXlPR0V3WVRReExUUTNOemd0TkdVNVlpMWhaR0ZpTFdaaU4yTTBZemcxTVRrMU9TOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qazNZVEUxWldWbExUZG1aakF0TkRsak15MDRaRFUyTFRGbE56UXdZVFU0TkRRek9YSmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NCZlhmQnI5ZGhBRnlwNC9md1dYeWVsYlpNWE5wRWkvTU0vaW5kUndWbEZLNkpqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnZ1dQS2NBYXQvSzE3OUhDS1BsZnZjSWpSTU83OXZONUxhbmhQY1pkV0dFMmlZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2dWRkNBRGNEcEpEQlRXSUkvYlpWR2pMd3d3dzU4aDZVcDhuWmp5MENNV3poMFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRTnNOM1lRZlZZRXlYY3VsbXpsRkRNeis0dHFaeWNRTXMwWTVwMXZ5OFBlbyt1b1RkYnFPQkFsZ013UFNFL2VjVG5EOWlaR0I3WFMzc0hCVmcxdmxtbk09PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PC9zdmc+Cg==" alt="Rustly" class="w-9 h-9 rounded-sm shrink-0">
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <nav role="tablist" aria-label="App modes" class="inline-flex items-center p-xs rounded-card bg-light-card dark:bg-dark-card gap-xs">
+          <a href="Calculator.html" role="tab" aria-selected="true" tabindex="0" class="px-page-pad py-sm rounded-md bg-accent text-on-accent font-title text-body-md transition-colors duration-tab-switch ease-tab-switch">
+            <span data-design-text-token="body-md">Calculator</span>
+          </a>
+          <a href="../converter/Converter.html" role="tab" aria-selected="false" tabindex="-1" class="px-page-pad py-sm rounded-md text-light-muted dark:text-dark-muted font-title text-body-md transition-colors duration-tab-switch ease-tab-switch hover:text-light-on-card dark:hover:text-dark-on-card">
+            <span data-design-text-token="body-md">Converter</span>
+          </a>
+        </nav>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button id="menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open menu" aria-expanded="false" class="w-11 h-11 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card flex items-center justify-center transition-opacity duration-key-press ease-key-press hover:opacity-85 active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+
+        <div id="menu-popover" hidden class="absolute right-0 mt-sm w-44 p-xs rounded-card bg-light-card dark:bg-dark-card border border-light-border dark:border-dark-border z-20 flex flex-col gap-xs">
+          <a href="../history/History.html" class="px-md py-sm rounded-md flex items-center gap-sm text-light-on-card dark:text-dark-on-card hover:bg-light-function-key dark:hover:bg-dark-function-key">
+            <span class="material-symbols-outlined text-title-md text-accent" aria-hidden="true">history</span>
+            <span class="text-body-md" data-design-text-token="body-md">History</span>
+          </a>
+          <a href="../settings/Settings.html" class="px-md py-sm rounded-md flex items-center gap-sm text-light-on-card dark:text-dark-on-card hover:bg-light-function-key dark:hover:bg-dark-function-key">
+            <span class="material-symbols-outlined text-title-md text-light-muted dark:text-dark-muted" aria-hidden="true">settings</span>
+            <span class="text-body-md" data-design-text-token="body-md">Settings</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Display + One-Hand Keypad -->
+    <main class="flex flex-col justify-end gap-md flex-1">
+
+      <!-- Expression & Live Result -->
+      <section aria-label="Calculation display" class="px-xs py-md flex flex-col items-end justify-end gap-sm">
+        <p id="calc-expression" class="font-headline text-headline-md text-light-muted dark:text-dark-muted tabular-nums text-right break-all" data-design-text-token="headline-md">12,450 × 1.18 + 320</p>
+        <p id="calc-result" class="font-headline text-display-lg-mobile text-light-on-background dark:text-dark-on-background tabular-nums text-right" data-design-text-token="display-lg-mobile">15,011</p>
+      </section>
+
+      <!-- Utility Bar: Scientific Toggle & Backspace -->
+      <div class="flex items-center justify-between gap-key-gap">
+        <button id="sci-toggle" type="button" aria-pressed="true" class="h-10 px-md rounded-key bg-light-card dark:bg-dark-card text-accent inline-flex items-center gap-xs text-label-md transition-colors duration-key-press hover:text-light-on-card dark:hover:text-dark-on-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">functions</span>
+          <span data-design-text-token="label-md">Scientific</span>
+        </button>
+
+        <div class="flex items-center gap-sm">
+          <a href="../history/History.html" aria-label="Calculation history" class="w-10 h-10 rounded-key bg-light-card dark:bg-dark-card text-light-muted dark:text-dark-muted flex items-center justify-center hover:text-light-on-card dark:hover:text-dark-on-card">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          </a>
+          <button id="backspace-btn" type="button" aria-label="Backspace" class="w-10 h-10 rounded-key bg-light-card dark:bg-dark-card text-light-muted dark:text-dark-muted flex items-center justify-center hover:text-light-on-card dark:hover:text-dark-on-card active:opacity-75">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">backspace</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Advanced Scientific Grid -->
+      <div id="sci-panel" class="grid grid-cols-5 gap-key-gap">
+        <button id="angle-mode-btn" type="button" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-accent font-body text-label-md flex items-center justify-center">
+          <span data-design-text-token="label-md">DEG</span>
+        </button>
+        <button id="second-mode-btn" type="button" aria-pressed="false" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-label-md flex items-center justify-center">
+          <span data-design-text-token="label-md">2nd</span>
+        </button>
+        <button type="button" data-sci="(" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">(</span>
+        </button>
+        <button type="button" data-sci=")" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">)</span>
+        </button>
+        <button type="button" data-sci="!" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">x!</span>
+        </button>
+
+        <button type="button" data-sci="sin(" data-sci-alt="asin(" data-label="sin" data-label-alt="sin⁻¹" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">sin</span>
+        </button>
+        <button type="button" data-sci="cos(" data-sci-alt="acos(" data-label="cos" data-label-alt="cos⁻¹" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">cos</span>
+        </button>
+        <button type="button" data-sci="tan(" data-sci-alt="atan(" data-label="tan" data-label-alt="tan⁻¹" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">tan</span>
+        </button>
+        <button type="button" data-sci="ln(" data-sci-alt="e^(" data-label="ln" data-label-alt="eˣ" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">ln</span>
+        </button>
+        <button type="button" data-sci="log(" data-sci-alt="10^(" data-label="log" data-label-alt="10ˣ" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">log</span>
+        </button>
+
+        <button type="button" data-sci="√(" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">√</span>
+        </button>
+        <button type="button" data-sci="^" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">xʸ</span>
+        </button>
+        <button type="button" data-sci="1÷(" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">1/x</span>
+        </button>
+        <button type="button" data-sci="π" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">π</span>
+        </button>
+        <button type="button" data-sci="e" class="h-10 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-body text-body-md flex items-center justify-center">
+          <span data-design-text-token="body-md">e</span>
+        </button>
+      </div>
+
+      <!-- 4-Column Keypad -->
+      <section aria-label="Calculator keypad" class="grid grid-cols-4 gap-key-gap">
+        <!-- Row 1 -->
+        <button data-key="AC" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-16 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-headline text-title-lg flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="title-lg">AC</span>
+        </button>
+        <button data-key="±" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-16 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-headline text-title-lg flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="title-lg">±</span>
+        </button>
+        <button data-key="%" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-16 rounded-key bg-light-function-key dark:bg-dark-function-key text-light-on-function-key dark:text-dark-on-function-key font-headline text-title-lg flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="title-lg">%</span>
+        </button>
+        <button data-key="÷" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-16 rounded-key bg-accent text-on-accent font-headline text-headline-md flex items-center justify-center active:bg-accent-pressed">
+          <span data-design-text-token="headline-md">÷</span>
+        </button>
+
+        <!-- Row 2 -->
+        <button data-key="7" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">7</span>
+        </button>
+        <button data-key="8" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">8</span>
+        </button>
+        <button data-key="9" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">9</span>
+        </button>
+        <button data-key="×" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-16 rounded-key bg-accent text-on-accent font-headline text-headline-md flex items-center justify-center active:bg-accent-pressed">
+          <span data-design-text-token="headline-md">×</span>
+        </button>
+
+        <!-- Row 3 -->
+        <button data-key="4" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">4</span>
+        </button>
+        <button data-key="5" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">5</span>
+        </button>
+        <button data-key="6" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">6</span>
+        </button>
+        <button data-key="-" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-16 rounded-key bg-accent text-on-accent font-headline text-headline-md flex items-center justify-center active:bg-accent-pressed">
+          <span data-design-text-token="headline-md">−</span>
+        </button>
+
+        <!-- Row 4 -->
+        <button data-key="1" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">1</span>
+        </button>
+        <button data-key="2" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">2</span>
+        </button>
+        <button data-key="3" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">3</span>
+        </button>
+        <button data-key="+" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-16 rounded-key bg-accent text-on-accent font-headline text-headline-md flex items-center justify-center active:bg-accent-pressed">
+          <span data-design-text-token="headline-md">+</span>
+        </button>
+
+        <!-- Row 5: Double width 0 -->
+        <button data-key="0" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="col-span-2 h-16 px-xl rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md tabular-nums flex items-center justify-start active:opacity-75">
+          <span data-design-text-token="headline-md">0</span>
+        </button>
+        <button data-key="." data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-16 rounded-key bg-light-card dark:bg-dark-card text-light-on-card dark:text-dark-on-card font-headline text-headline-md flex items-center justify-center active:opacity-75">
+          <span data-design-text-token="headline-md">.</span>
+        </button>
+        <button data-key="=" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-16 rounded-key bg-accent text-on-accent font-headline text-headline-md flex items-center justify-center active:bg-accent-pressed">
+          <span data-design-text-token="headline-md">=</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('menu-btn');
+      const menuPopover = document.getElementById('menu-popover');
+      const sciToggle = document.getElementById('sci-toggle');
+      const sciPanel = document.getElementById('sci-panel');
+      const angleModeBtn = document.getElementById('angle-mode-btn');
+      const secondModeBtn = document.getElementById('second-mode-btn');
+      const exprEl = document.getElementById('calc-expression');
+      const resEl = document.getElementById('calc-result');
+      const backBtn = document.getElementById('backspace-btn');
+
+      let expr = '12450×1.18+320';
+      let isDeg = true;
+      let isSecond = false;
+
+      menuBtn.addEventListener('click', () => {
+        const isHidden = menuPopover.hasAttribute('hidden');
+        if (isHidden) {
+          menuPopover.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          menuPopover.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      sciToggle.addEventListener('click', () => {
+        const isHidden = sciPanel.hasAttribute('hidden');
+        if (isHidden) {
+          sciPanel.removeAttribute('hidden');
+          sciToggle.setAttribute('aria-pressed', 'true');
+          sciToggle.classList.add('text-accent');
+          sciToggle.classList.remove('text-light-muted', 'dark:text-dark-muted');
+        } else {
+          sciPanel.setAttribute('hidden', '');
+          sciToggle.setAttribute('aria-pressed', 'false');
+          sciToggle.classList.remove('text-accent');
+          sciToggle.classList.add('text-light-muted', 'dark:text-dark-muted');
+        }
+      });
+
+      angleModeBtn.addEventListener('click', () => {
+        isDeg = !isDeg;
+        angleModeBtn.querySelector('span').textContent = isDeg ? 'DEG' : 'RAD';
+        resEl.textContent = evaluateExpr(expr);
+      });
+
+      secondModeBtn.addEventListener('click', () => {
+        isSecond = !isSecond;
+        secondModeBtn.setAttribute('aria-pressed', String(isSecond));
+        secondModeBtn.classList.toggle('bg-accent', isSecond);
+        secondModeBtn.classList.toggle('text-on-accent', isSecond);
+        secondModeBtn.classList.toggle('bg-light-function-key', !isSecond);
+        secondModeBtn.classList.toggle('dark:bg-dark-function-key', !isSecond);
+        secondModeBtn.classList.toggle('text-light-on-function-key', !isSecond);
+        secondModeBtn.classList.toggle('dark:text-dark-on-function-key', !isSecond);
+
+        document.querySelectorAll('[data-sci-alt]').forEach((btn) => {
+          const span = btn.querySelector('span');
+          span.textContent = isSecond ? btn.getAttribute('data-label-alt') : btn.getAttribute('data-label');
+        });
+      });
+
+      function fact(n) {
+        if (n < 0 || !Number.isInteger(n) || n > 170) return NaN;
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+      }
+
+      function evaluateExpr(raw) {
+        try {
+          const toRad = (x) => (isDeg ? (x * Math.PI) / 180 : x);
+          const fromRad = (x) => (isDeg ? (x * 180) / Math.PI : x);
+          const sin = (x) => Math.sin(toRad(x));
+          const cos = (x) => Math.cos(toRad(x));
+          const tan = (x) => Math.tan(toRad(x));
+          const asin = (x) => fromRad(Math.asin(x));
+          const acos = (x) => fromRad(Math.acos(x));
+          const atan = (x) => fromRad(Math.atan(x));
+          const ln = (x) => Math.log(x);
+          const log = (x) => Math.log10(x);
+          const sqrt = (x) => Math.sqrt(x);
+
+          const sanitized = raw
+            .replace(/×/g, '*')
+            .replace(/÷/g, '/')
+            .replace(/−/g, '-')
+            .replace(/π/g, 'Math.PI')
+            .replace(/\be\b/g, 'Math.E')
+            .replace(/(\d+)!/g, 'fact($1)')
+            .replace(/√\(/g, 'sqrt(')
+            .replace(/\^/g, '**');
+          if (!sanitized) return '0';
+          const fn = new Function('sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'ln', 'log', 'sqrt', 'fact', '"use strict";return (' + sanitized + ')');
+          const val = fn(sin, cos, tan, asin, acos, atan, ln, log, sqrt, fact);
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            return Number(val.toFixed(6)).toLocaleString('en-US');
+          }
+          return 'Error';
+        } catch {
+          return resEl.textContent;
+        }
+      }
+
+      document.querySelectorAll('[data-sci]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const token = isSecond && btn.hasAttribute('data-sci-alt')
+            ? btn.getAttribute('data-sci-alt')
+            : btn.getAttribute('data-sci');
+          expr += token;
+          exprEl.textContent = expr || '0';
+          resEl.textContent = evaluateExpr(expr);
+        });
+      });
+
+      document.querySelectorAll('[data-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-key');
+          if (key === 'AC') {
+            expr = '';
+            exprEl.textContent = '0';
+            resEl.textContent = '0';
+            return;
+          }
+          if (key === '=') {
+            resEl.textContent = evaluateExpr(expr);
+            return;
+          }
+          if (key === '±') {
+            expr = expr.startsWith('-') ? expr.slice(1) : '-' + expr;
+          } else {
+            expr += key;
+          }
+          exprEl.textContent = expr || '0';
+          resEl.textContent = evaluateExpr(expr);
+        });
+      });
+
+      backBtn.addEventListener('click', () => {
+        expr = expr.slice(0, -1);
+        exprEl.textContent = expr || '0';
+        resEl.textContent = expr ? evaluateExpr(expr) : '0';
+      });
+    })();
+  </script>
+
+
+</body></html>
