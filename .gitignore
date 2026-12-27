@@ -1,0 +1,5 @@
+/target
+*.keystore
+*.jks
+key.properties
+local.properties
