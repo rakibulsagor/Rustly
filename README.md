@@ -129,7 +129,7 @@ APK metadata:
 
 ## Download
 
-See the [Releases page](https://github.com/rakibulsagor/rustly/releases) for the signed
+See the [Releases page](https://github.com/rakibulsagor/Rustly/releases) for the signed
 APK and release notes.
 
 ## License

@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2021"
 description = "Rustly — a purely Rust Android calculator and converter"
 license = "MIT"
-repository = "https://github.com/rakibulsagor/rustly"
+repository = "https://github.com/rakibulsagor/Rustly"
 publish = false
 
 [lib]
